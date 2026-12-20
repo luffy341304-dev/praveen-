@@ -1,0 +1,382 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student preferences, study goals, and display profile (no PII email).",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "targetPercent": { "type": "integer" },
+        "dailyGoalMinutes": { "type": "integer" },
+        "includeSanskrit": { "type": "boolean" },
+        "verifiedExamDate": { "type": "string", "maxLength": 20 },
+        "examDateSourceNote": { "type": "string", "maxLength": 300 },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "targetPercent", "dailyGoalMinutes", "includeSanskrit", "theme", "createdAt", "updatedAt"]
+    },
+    "UserPrivateAccount": {
+      "title": "UserPrivateAccount",
+      "description": "Isolated student PII such as Google account email and auth provider metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "provider": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "email", "provider", "createdAt", "updatedAt"]
+    },
+    "ChapterProgress": {
+      "title": "ChapterProgress",
+      "description": "Per-chapter student preparation status, confidence, revisions, and personal note.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chapterId": { "type": "string", "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "completed", "needs_revision"] },
+        "confidence": { "type": "integer" },
+        "revisedCount": { "type": "integer" },
+        "lastStudied": { "type": "string", "maxLength": 20 },
+        "personalNote": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "chapterId", "status", "confidence", "revisedCount", "createdAt", "updatedAt"]
+    },
+    "MockAttempt": {
+      "title": "MockAttempt",
+      "description": "Immutable completed mock test attempt and detailed question review.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "subjectId": { "type": "string", "enum": ["hindi", "english", "maths", "science", "sst", "sanskrit"] },
+        "testType": { "type": "string", "enum": ["chapter", "subject", "full"] },
+        "score": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "correctCount": { "type": "integer" },
+        "wrongCount": { "type": "integer" },
+        "skippedCount": { "type": "integer" },
+        "timeTakenSec": { "type": "integer" },
+        "takenAt": { "type": "string", "maxLength": 40 },
+        "weakTopics": { "type": "array" },
+        "isDemo": { "type": "boolean" },
+        "hasVerifiedBlueprint": { "type": "boolean" },
+        "questionResults": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "subjectId", "testType", "score", "totalMarks", "accuracy", "correctCount", "wrongCount", "skippedCount", "timeTakenSec", "takenAt", "weakTopics", "questionResults", "createdAt"]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "Student daily planner study task.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "subjectId": { "type": "string", "enum": ["hindi", "english", "maths", "science", "sst", "sanskrit"] },
+        "chapterId": { "type": "string", "maxLength": 40 },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "durationMin": { "type": "integer" },
+        "completed": { "type": "boolean" },
+        "type": { "type": "string", "enum": ["study", "revision", "mock", "pyq"] },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "subjectId", "date", "durationMin", "completed", "type", "priority", "createdAt", "updatedAt"]
+    },
+    "StudyLog": {
+      "title": "StudyLog",
+      "description": "Daily study minutes log keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 16, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "minutes": { "type": "integer" },
+        "chaptersTouched": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "date", "minutes", "chaptersTouched", "createdAt", "updatedAt"]
+    },
+    "SavedNote": {
+      "title": "SavedNote",
+      "description": "Saved Hindi chapter revision notes generated by the student.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "enum": ["hindi", "english", "maths", "science", "sst", "sanskrit"] },
+        "chapterTitle": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "content": { "type": "string", "maxLength": 50000 },
+        "sourceLabel": { "type": "string", "maxLength": 100 },
+        "createdAtStr": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "subjectId", "chapterTitle", "title", "content", "sourceLabel", "createdAt", "updatedAt"]
+    },
+    "UploadedDocument": {
+      "title": "UploadedDocument",
+      "description": "Student-uploaded blueprint, PYQ, syllabus, or model paper extracted text and metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "docType": { "type": "string", "enum": ["blueprint", "pyq", "syllabus", "model_paper"] },
+        "subjectId": { "type": "string", "enum": ["all", "hindi", "english", "maths", "science", "sst", "sanskrit"] },
+        "year": { "type": "string", "maxLength": 12 },
+        "sizeBytes": { "type": "integer" },
+        "pageCount": { "type": "integer" },
+        "method": { "type": "string", "enum": ["text-layer", "ai-ocr", "manual-paste"] },
+        "text": { "type": "string", "maxLength": 45000 },
+        "uploadedAt": { "type": "string", "maxLength": 40 },
+        "verifiedOfficial": { "type": "boolean" },
+        "structured": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "fileName", "docType", "subjectId", "sizeBytes", "pageCount", "method", "text", "uploadedAt", "verifiedOfficial", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Student conversation turn with AI Guru Ji Hindi teacher.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["user", "assistant"] },
+        "text": { "type": "string", "minLength": 1, "maxLength": 16000 },
+        "mode": { "type": "string", "maxLength": 40 },
+        "subjectId": { "type": "string", "maxLength": 30 },
+        "chapterTitle": { "type": "string", "maxLength": 200 },
+        "createdAtStr": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "role", "text", "createdAtStr", "createdAt"]
+    },
+    "PyqAnalysis": {
+      "title": "PyqAnalysis",
+      "description": "Historical PYQ analysis report saved per subject for the student.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "subjectId": { "type": "string", "enum": ["all", "hindi", "english", "maths", "science", "sst", "sanskrit"] },
+        "analyzedAt": { "type": "string", "maxLength": 40 },
+        "paperCount": { "type": "integer" },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "disclaimer": { "type": "string", "maxLength": 1000 },
+        "repeatedQuestions": { "type": "array" },
+        "frequentChapters": { "type": "array" },
+        "questionTypes": { "type": "array" },
+        "yearWiseTrends": { "type": "array" },
+        "importantTopics": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "subjectId", "analyzedAt", "paperCount", "summary", "repeatedQuestions", "frequentChapters", "questionTypes", "importantTopics", "createdAt", "updatedAt"]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Authorized administrator registry document keyed by Firebase Auth UID (no self-assignment allowed).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin"] },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "role", "grantedAt"]
+    },
+    "OfficialBlueprint": {
+      "title": "OfficialBlueprint",
+      "description": "Admin-managed official RBSE 2026-27 Blueprint, syllabus, model paper, or marking scheme metadata and extracted structure (no uploader PII).",
+      "type": "object",
+      "properties": {
+        "session": { "type": "string", "minLength": 4, "maxLength": 20 },
+        "classLevel": { "type": "string", "enum": ["10"] },
+        "subjectId": { "type": "string", "enum": ["hindi", "english", "maths", "science", "sst", "sanskrit"] },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "subjectCode": { "type": "string", "maxLength": 20 },
+        "medium": { "type": "string", "enum": ["hi", "en"] },
+        "docType": { "type": "string", "enum": ["blueprint", "syllabus", "model_paper", "marking_scheme"] },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "sourceTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "sourceUrl": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["draft", "verified"] },
+        "totalTheoryMarks": { "type": "number" },
+        "internalAssessmentMarks": { "type": "number" },
+        "durationMinutes": { "type": "integer" },
+        "durationLabel": { "type": "string", "maxLength": 60 },
+        "sections": { "type": "array" },
+        "chapterWeightage": { "type": "array" },
+        "competencyWeightage": { "type": "array" },
+        "difficultyDistribution": { "type": "object" },
+        "generalInstructions": { "type": "array" },
+        "missingFields": { "type": "array" },
+        "rawText": { "type": "string", "maxLength": 40000 },
+        "uploadedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAtStr": { "type": "string", "maxLength": 40 },
+        "updatedAtStr": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["session", "classLevel", "subjectId", "subjectName", "medium", "docType", "fileName", "sourceTitle", "status", "totalTheoryMarks", "internalAssessmentMarks", "durationMinutes", "durationLabel", "sections", "chapterWeightage", "competencyWeightage", "difficultyDistribution", "generalInstructions", "missingFields", "rawText", "uploadedByUid", "createdAtStr", "updatedAtStr", "createdAt", "updatedAt"]
+    },
+    "GeneratedPaper": {
+      "title": "GeneratedPaper",
+      "description": "Student-generated RBSE practice or Blueprint-compliant model paper with validation report and separate answer key.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "paperMode": { "type": "string", "enum": ["full_board_model", "chapter_wise", "unit_wise", "important_practice", "mcq_paper", "case_based", "full_syllabus_practice"] },
+        "session": { "type": "string", "maxLength": 20 },
+        "classLevel": { "type": "string", "enum": ["10"] },
+        "subjectId": { "type": "string", "enum": ["hindi", "english", "maths", "science", "sst", "sanskrit"] },
+        "subjectName": { "type": "string", "maxLength": 80 },
+        "subjectCode": { "type": "string", "maxLength": 20 },
+        "medium": { "type": "string", "enum": ["hi", "en"] },
+        "difficultyLevel": { "type": "string", "enum": ["easy", "medium", "hard", "balanced"] },
+        "selectedChapters": { "type": "array" },
+        "durationMinutes": { "type": "integer" },
+        "durationLabel": { "type": "string", "maxLength": 60 },
+        "totalMarks": { "type": "number" },
+        "generalInstructions": { "type": "array" },
+        "sections": { "type": "array" },
+        "answerKey": { "type": "array" },
+        "blueprintId": { "type": "string", "maxLength": 128 },
+        "sourceDocumentName": { "type": "string", "maxLength": 200 },
+        "sourceVerificationStatus": { "type": "string", "enum": ["verified", "draft", "missing"] },
+        "sourceLastUpdated": { "type": "string", "maxLength": 40 },
+        "validation": { "type": "object" },
+        "disclaimer": { "type": "string", "maxLength": 500 },
+        "createdAtStr": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "paperMode", "session", "classLevel", "subjectId", "subjectName", "medium", "difficultyLevel", "selectedChapters", "durationMinutes", "durationLabel", "totalMarks", "generalInstructions", "sections", "answerKey", "sourceDocumentName", "sourceVerificationStatus", "sourceLastUpdated", "validation", "disclaimer", "createdAtStr", "createdAt"]
+    },
+    "PaperAttempt": {
+      "title": "PaperAttempt",
+      "description": "Student timed exam attempt for a generated paper with save-progress support and terminal submission lock.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paperId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "paperTitle": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "subjectId": { "type": "string", "enum": ["hindi", "english", "maths", "science", "sst", "sanskrit"] },
+        "medium": { "type": "string", "enum": ["hi", "en"] },
+        "status": { "type": "string", "enum": ["in_progress", "submitted"] },
+        "answers": { "type": "object" },
+        "elapsedSec": { "type": "integer" },
+        "remainingSec": { "type": "integer" },
+        "mcqCorrect": { "type": "integer" },
+        "mcqTotal": { "type": "integer" },
+        "mcqScore": { "type": "number" },
+        "totalMarks": { "type": "number" },
+        "weakChapters": { "type": "array" },
+        "chapterBreakdown": { "type": "array" },
+        "startedAtStr": { "type": "string", "maxLength": 40 },
+        "submittedAtStr": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "paperId", "paperTitle", "subjectId", "medium", "status", "answers", "elapsedSec", "remainingSec", "mcqCorrect", "mcqTotal", "mcqScore", "totalMarks", "weakChapters", "chapterBreakdown", "startedAtStr", "createdAt", "updatedAt"]
+    },
+    "CentralPdf": {
+      "title": "CentralPdf",
+      "description": "Centralized admin-managed PDF metadata referencing Firebase Storage download URLs (no uploader email PII).",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["notes", "pyq", "model_paper", "official_blueprint", "important_questions", "practice_material"] },
+        "subjectId": { "type": "string", "enum": ["all", "hindi", "english", "maths", "science", "sst", "sanskrit"] },
+        "subjectName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "classLevel": { "type": "string", "enum": ["10"] },
+        "chapter": { "type": "string", "maxLength": 200 },
+        "medium": { "type": "string", "enum": ["hi", "en", "both"] },
+        "session": { "type": "string", "maxLength": 20 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileSizeBytes": { "type": "integer" },
+        "storagePath": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "downloadUrl": { "type": "string", "minLength": 8, "maxLength": 2000, "pattern": "^https://" },
+        "visibility": { "type": "string", "enum": ["published", "unpublished"] },
+        "uploadedByUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploadedAtStr": { "type": "string", "maxLength": 40 },
+        "updatedAtStr": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "subjectId", "subjectName", "classLevel", "chapter", "medium", "fileName", "fileSizeBytes", "storagePath", "downloadUrl", "visibility", "uploadedByUid", "uploadedAtStr", "updatedAtStr", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Server/console-managed administrator allowlist."
+    },
+    "/officialBlueprints/{blueprintId}": {
+      "schema": { "$ref": "#/entities/OfficialBlueprint" },
+      "description": "Official RBSE 2026-27 Blueprints and reference academic documents managed only by authorized admins; verified records readable by verified students."
+    },
+    "/centralPdfs/{pdfId}": {
+      "schema": { "$ref": "#/entities/CentralPdf" },
+      "description": "Centralized PDF library metadata stored in Firestore with actual PDF files in Firebase Storage; only admins can write, all verified students can read published PDFs."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Student profile settings and study goals (strictly owner-only, no PII email)."
+    },
+    "/users/{userId}/private/account": {
+      "schema": { "$ref": "#/entities/UserPrivateAccount" },
+      "description": "Isolated private account PII (email, auth provider)."
+    },
+    "/users/{userId}/chapterProgress/{chapterId}": {
+      "schema": { "$ref": "#/entities/ChapterProgress" },
+      "description": "Student chapter-wise completion, confidence, and personal notes."
+    },
+    "/users/{userId}/mockAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/MockAttempt" },
+      "description": "Immutable completed mock test attempts."
+    },
+    "/users/{userId}/studyTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Daily planner tasks per student."
+    },
+    "/users/{userId}/studyLogs/{logDate}": {
+      "schema": { "$ref": "#/entities/StudyLog" },
+      "description": "Daily study minutes logs per student."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/SavedNote" },
+      "description": "Saved Hindi chapter revision notes."
+    },
+    "/users/{userId}/documents/{docId}": {
+      "schema": { "$ref": "#/entities/UploadedDocument" },
+      "description": "Student uploaded blueprint, syllabus, model paper, and PYQ text documents."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Student AI Guru Ji conversation history."
+    },
+    "/users/{userId}/pyqAnalyses/{subjectKey}": {
+      "schema": { "$ref": "#/entities/PyqAnalysis" },
+      "description": "Historical PYQ analysis summaries per subject."
+    },
+    "/users/{userId}/generatedPapers/{paperId}": {
+      "schema": { "$ref": "#/entities/GeneratedPaper" },
+      "description": "Student generated RBSE model/practice papers and separate answer keys."
+    },
+    "/users/{userId}/paperAttempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/PaperAttempt" },
+      "description": "Student timed exam attempts for generated papers with draft save and terminal submission lock."
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[
+{
+"relation": ["delegate_permission/common.handle_all_urls"],
+"target": {
+"namespace": "android_app",
+"package_name": "studio.ai.master_class_10.com",
+"sha256_cert_fingerprints": [
+"66:D4:62:0B:6D:08:62:C8:D9:A3:28:34:D8:F2:42:C1:8B:98:A7:40:4C:C3:C9:A3:4C:32:E5:70:17:A2:11:B9"
+]
+}
+}
+]

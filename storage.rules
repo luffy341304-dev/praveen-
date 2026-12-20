@@ -1,0 +1,53 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Global default-deny safety net
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    // Bootstrapped admin strictly requires verified email.
+    // To authorize additional admins for Storage uploads, add their verified emails below
+    // (Firestore rules on the named database already enforce /admins/{uid} role checks).
+    function isStorageAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'luffy341304@gmail.com'
+      );
+    }
+
+    function isValidPdfUpload() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 25 * 1024 * 1024
+        && request.resource.contentType == 'application/pdf';
+    }
+
+    function isValidSegment(seg) {
+      return seg is string && seg.size() >= 1 && seg.size() <= 160 && seg.matches('^[a-zA-Z0-9_.\\-]+$');
+    }
+
+    // Centralized Admin PDF Library files
+    // Path format: /central_pdfs/{pdfId}/{fileName}
+    match /central_pdfs/{pdfId}/{fileName} {
+      // Verified students can read/download PDFs referenced by published Firestore metadata.
+      allow read: if isVerifiedUser() && isValidSegment(pdfId) && isValidSegment(fileName);
+      // Only verified admins can upload or replace PDFs (<= 25 MB, strictly application/pdf).
+      allow create, update: if isStorageAdmin()
+        && isValidSegment(pdfId)
+        && isValidSegment(fileName)
+        && fileName.matches('.*\\.pdf$')
+        && isValidPdfUpload();
+      // Only verified admins can delete PDFs.
+      allow delete: if isStorageAdmin() && isValidSegment(pdfId) && isValidSegment(fileName);
+    }
+  }
+}

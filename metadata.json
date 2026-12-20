@@ -1,0 +1,6 @@
+{
+  "name": "RBSE 90+ AI Board Master – Class 10 (2027)",
+  "description": "हिंदी माध्यम राजस्थान बोर्ड (RBSE) कक्षा 10 (2027) के विद्यार्थियों के लिए AI शिक्षक, आधिकारिक ब्लूप्रिंट प्रबंधन, PYQ विश्लेषण, मॉक टेस्ट और दैनिक अध्ययन योजना।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

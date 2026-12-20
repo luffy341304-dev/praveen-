@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="RBSE 90+ AI Board Master">
+  <defs>
+    <linearGradient id="bg-left" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D4ED8" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="bg-right" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4338CA" />
+      <stop offset="100%" stop-color="#3730A3" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg-left)" />
+  <clipPath id="rounded">
+    <rect width="512" height="512" rx="96" />
+  </clipPath>
+  <g clip-path="url(#rounded)">
+    <polygon points="0,512 512,0 512,512" fill="url(#bg-right)" />
+    <!-- Graduation Cap -->
+    <polygon points="256,102 418,176 256,250 94,176" fill="#FFFFFF" />
+    <path d="M168,219 L256,259 L344,219 L344,274 L256,314 L168,274 Z" fill="#FFFFFF" />
+    <rect x="366" y="186" width="16" height="82" rx="4" fill="#FFFFFF" />
+    <!-- 90+ -->
+    <text x="256" y="424" text-anchor="middle" font-family="Plus Jakarta Sans, Inter, Arial, sans-serif" font-weight="800" font-size="136" fill="#FFFFFF" letter-spacing="-4">90+</text>
+    <!-- Accent Star -->
+    <polygon points="256,444 261,458 276,458 264,466 268,480 256,471 244,480 248,466 236,458 251,458" fill="#EAB308" />
+  </g>
+</svg>
